@@ -52,3 +52,11 @@ venv/
 # ---- 기타 ----
 colcon_core/
 
+#---------------gear_ctrl----------
+
+gear_ctrl/build/
+gear_ctrl/install/
+gear_ctrl/log/
+gear_ctrl/src/morai_msgs/
+gear_ctrl/src/rosbridge_suite/
+gear_ctrl/src/myproject/resource/

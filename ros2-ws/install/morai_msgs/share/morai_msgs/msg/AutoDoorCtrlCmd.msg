@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/src/morai_msgs/msg/AutoDoorCtrlCmd.msg

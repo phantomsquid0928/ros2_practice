@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/build/morai_msgs/rosidl_generator_cpp/morai_msgs/msg/detail/event_info__struct.hpp

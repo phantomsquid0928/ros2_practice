@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/build/morai_msgs/rosidl_cmake/srv/MoraiWaitForTickSrv_Response.msg

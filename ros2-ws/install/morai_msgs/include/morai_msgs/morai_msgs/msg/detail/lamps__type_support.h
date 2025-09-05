@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/build/morai_msgs/rosidl_generator_c/morai_msgs/msg/detail/lamps__type_support.h

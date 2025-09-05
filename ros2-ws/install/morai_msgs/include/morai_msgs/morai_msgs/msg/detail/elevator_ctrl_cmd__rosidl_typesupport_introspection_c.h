@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/build/morai_msgs/rosidl_typesupport_introspection_c/morai_msgs/msg/detail/elevator_ctrl_cmd__rosidl_typesupport_introspection_c.h

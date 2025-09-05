@@ -1,0 +1,1 @@
+/home/b202/ros2-ws/build/morai_msgs/rosidl_generator_c/morai_msgs/msg/detail/morai_tl_info__functions.h

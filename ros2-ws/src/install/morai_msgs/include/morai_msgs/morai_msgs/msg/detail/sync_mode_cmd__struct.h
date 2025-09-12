@@ -1,0 +1,1 @@
+/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_generator_c/morai_msgs/msg/detail/sync_mode_cmd__struct.h

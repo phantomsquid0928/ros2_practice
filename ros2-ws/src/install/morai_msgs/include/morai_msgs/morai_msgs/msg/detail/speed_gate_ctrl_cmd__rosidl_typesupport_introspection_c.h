@@ -1,0 +1,1 @@
+/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_introspection_c/morai_msgs/msg/detail/speed_gate_ctrl_cmd__rosidl_typesupport_introspection_c.h

@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
           'morai_pub = myproject.test:main',
+          'lidar = myproject.lidar3d:main'
         ],
     },
 )

@@ -10,6 +10,10 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        # launch 폴더 추가
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+        # rviz 설정도 같이 설치 가능
+        (os.path.join('share', package_name, 'rviz'), glob('rviz/*.rviz')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -28,6 +32,13 @@ setup(
             'local_path_pub = sub_pjt2.local_path_pub:main',
             'global_path_pub = sub_pjt2.global_path_pub:main',
             'tf_static = sub_pjt2.tf_static:main',
+            'pid_control = sub_pjt2.pid_control:main',
+            'mgeo_dijkstra_path_1 = sub_pjt2.mgeo_dijkstra_path_1:main',
+            'mgeo_dijkstra_path_2 = sub_pjt2.mgeo_dijkstra_path_2:main',
+            'velocity_planning = sub_pjt2.velocity_planning:main',
+            'advanced_purepursuit = sub_pjt2.advanced_purepursuit:main',
+            'acc = sub_pjt2.acc:main',
+            'pure_pursuit = sub_pjt2.pure_pursuit:main',
         ],
     },
 )

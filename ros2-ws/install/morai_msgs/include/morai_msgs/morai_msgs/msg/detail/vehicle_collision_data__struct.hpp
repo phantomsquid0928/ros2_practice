@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/build/morai_msgs/rosidl_generator_cpp/morai_msgs/msg/detail/vehicle_collision_data__struct.hpp

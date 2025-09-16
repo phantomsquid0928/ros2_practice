@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/build/morai_msgs/rosidl_typesupport_introspection_cpp/morai_msgs/msg/detail/gps_message__rosidl_typesupport_introspection_cpp.hpp

@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_fastrtps_cpp/morai_msgs/msg/detail/auto_door_ctrl_cmd__rosidl_typesupport_fastrtps_cpp.hpp

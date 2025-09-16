@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_fastrtps_c/morai_msgs/msg/detail/ghost_message__rosidl_typesupport_fastrtps_c.h

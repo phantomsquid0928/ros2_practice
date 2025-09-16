@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/build/morai_msgs/rosidl_generator_cpp/morai_msgs/msg/get_traffic_light_status.hpp

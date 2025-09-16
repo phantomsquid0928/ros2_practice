@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_fastrtps_cpp/morai_msgs/msg/detail/morai_sim_proc_status__rosidl_typesupport_fastrtps_cpp.hpp

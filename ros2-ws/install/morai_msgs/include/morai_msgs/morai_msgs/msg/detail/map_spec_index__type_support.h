@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/build/morai_msgs/rosidl_generator_c/morai_msgs/msg/detail/map_spec_index__type_support.h

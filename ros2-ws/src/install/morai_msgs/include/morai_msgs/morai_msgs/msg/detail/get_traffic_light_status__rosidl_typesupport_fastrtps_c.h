@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_fastrtps_c/morai_msgs/msg/detail/get_traffic_light_status__rosidl_typesupport_fastrtps_c.h

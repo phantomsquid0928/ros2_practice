@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_generator_cpp/morai_msgs/msg/detail/sync_mode_add_obj__type_support.hpp

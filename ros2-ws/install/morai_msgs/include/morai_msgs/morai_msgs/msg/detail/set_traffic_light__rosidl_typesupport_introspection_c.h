@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/build/morai_msgs/rosidl_typesupport_introspection_c/morai_msgs/msg/detail/set_traffic_light__rosidl_typesupport_introspection_c.h

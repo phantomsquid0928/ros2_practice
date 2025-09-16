@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_introspection_c/morai_msgs/msg/detail/object_status__rosidl_typesupport_introspection_c.h

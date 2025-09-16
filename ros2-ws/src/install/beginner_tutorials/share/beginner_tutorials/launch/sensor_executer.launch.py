@@ -1,1 +1,0 @@
-/home/b202/S13P21B202/ros2-ws/src/build/beginner_tutorials/launch/sensor_executer.launch.py

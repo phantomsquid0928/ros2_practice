@@ -1,0 +1,233 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-f0640586b01cfdeb5025.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17
+					]
+				},
+				{
+					"build" : "morai_msgs__py",
+					"jsonFile" : "directory-morai_msgs__py-f0c4b4d9a8c979f6165d.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/eunjee/ros2_ws/build/morai_msgs/morai_msgs__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1
+					],
+					"name" : "morai_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_morai_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_morai_msgs_egg-d4ed3cbd834e22a9549a.json",
+					"name" : "ament_cmake_python_build_morai_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_morai_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_morai_msgs-ee3bf718646aa3a1d18a.json",
+					"name" : "ament_cmake_python_symlink_morai_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs-ac611a0f975379bdea3a.json",
+					"name" : "morai_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__cpp-2297bf21dce52ad4718b.json",
+					"name" : "morai_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "morai_msgs__py::@485e82990dab0ad07c4b",
+					"jsonFile" : "target-morai_msgs__py-dd6f453cf4cf9299e1a1.json",
+					"name" : "morai_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_generator_c-79e56710c47cf252b2bf.json",
+					"name" : "morai_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_generator_py-ad801f676ad74b87c3a8.json",
+					"name" : "morai_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_c-6440e868f8c51cb8ea62.json",
+					"name" : "morai_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_c__pyext-22d50daa27447349b795.json",
+					"name" : "morai_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_cpp-036d11f6b1612d442fd7.json",
+					"name" : "morai_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_fastrtps_c-8a335f7bce704b9c73c5.json",
+					"name" : "morai_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_fastrtps_c__pyext-18992e57deb6a2f2a4c8.json",
+					"name" : "morai_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_fastrtps_cpp-7d0d2b719e7f771c00e3.json",
+					"name" : "morai_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_introspection_c-af1e14ec43ffaf904798.json",
+					"name" : "morai_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_introspection_c__pyext-85a6e20359d2799bef19.json",
+					"name" : "morai_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs__rosidl_typesupport_introspection_cpp-48797f6f4cac2ee05e9a.json",
+					"name" : "morai_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "morai_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-morai_msgs_uninstall-c630ef444c609308e0df.json",
+					"name" : "morai_msgs_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-0a8ff3376e8f25e25d64.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/eunjee/ros2_ws/build/morai_msgs",
+		"source" : "/home/eunjee/ros2_ws/src/morai_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

@@ -1,0 +1,33 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from morai_msgs/msg/ElevatorCtrlCmd.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module morai_msgs {
+  module msg {
+    struct ElevatorCtrlCmd {
+      std_msgs::msg::Header header;
+
+      int64 ev_id;
+
+      boolean door_open_signal;
+
+      boolean door_close_signal;
+
+      boolean source_floor_control_signal;
+
+      boolean target_floor_control_signal;
+
+      int64 source_floor;
+
+      int64 target_floor;
+
+      double departure_acceleration;
+
+      double arrival_acceleration;
+
+      double target_velocity;
+    };
+  };
+};

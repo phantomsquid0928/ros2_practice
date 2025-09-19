@@ -1,0 +1,1 @@
+/home/b202/S13P21B202/ros2-ws/src/build/morai_msgs/rosidl_typesupport_introspection_cpp/morai_msgs/msg/detail/collision_data__rosidl_typesupport_introspection_cpp.hpp

@@ -35,6 +35,7 @@ setup(
             'gps_data_listener = beginner_tutorials.gps:main',
             'imu_data_listener = beginner_tutorials.imu:main',
             'lidar_listener = beginner_tutorials.lidar3d:main',
+            'gps_parser = pjtII.gps_parser:main',
         ],
     },
 )

@@ -19,7 +19,7 @@ JSON_PARSE_LIMIT = 256_000   # 이보다 크면 파싱 생략(정규식만)
 
 ANNOUNCED: Set[str] = set()
 
-PRINT_FIX   = True  # 디버그
+PRINT_FIX   = False  # 디버그
 WATCH_TOPICS = set(os.environ.get('WS_PROXY_WATCH',
                      '/InsnStatus,/GetTrafficLightStatus,/IntscnTL_topic').split(','))
 
@@ -50,6 +50,35 @@ except Exception:
 
 print(f"[proxy] HAS_BSON={HAS_BSON}", flush=True)
 
+# 동시 핸드셰이크 제한 (환경변수로 조절)
+MAX_HANDSHAKES = int(os.environ.get('WS_PROXY_HANDSHAKES', '30'))
+HANDSHAKE_SEM = asyncio.Semaphore(MAX_HANDSHAKES)
+
+# 연결 재시도 설정
+OPEN_TIMEOUT = float(os.environ.get('WS_PROXY_OPEN_TIMEOUT', '30'))  # 기본 30s
+OPEN_RETRIES = int(os.environ.get('WS_PROXY_OPEN_RETRIES', '5'))     # 5회 시도
+
+async def connect_upstream():
+    """rosbridge(업스트림) 연결: 타임아웃 + 지수 백오프 재시도"""
+    delay = 0.5
+    for attempt in range(1, OPEN_RETRIES + 1):
+        try:
+            return await websockets.connect(
+                f"ws://{UPSTREAM_HOST}:{UPSTREAM_PORT}",
+                ping_interval=30,   # keepalive 권장
+                ping_timeout=30,
+                close_timeout=5,
+                max_size=MAX_SIZE,
+                max_queue=MAX_QUEUE,
+                compression=None,
+                open_timeout=OPEN_TIMEOUT,
+            )
+        except Exception as e:
+            if attempt == OPEN_RETRIES:
+                raise
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 5.0)
+
 # ====== ROS2 introspection (옵션) ======
 try:
     from rosidl_runtime_py.utilities import get_message
@@ -57,6 +86,24 @@ except Exception:
     def get_message(_): raise RuntimeError("rosidl_runtime_py unavailable")
 
 topic_types: Dict[str, str] = {}
+
+SERVICE_NAME = '/Service_MoraiEventCmd'  # MORAI 이벤트 서비스 고정
+
+def _camelize_lamps(d: Dict[str, Any]) -> None:
+    lamps = d.get('lamps')
+    if isinstance(lamps, dict):
+        if 'turn_signal' in lamps:
+            lamps['turnSignal'] = lamps.pop('turn_signal')
+        if 'emergency_signal' in lamps:
+            lamps['emergencySignal'] = lamps.pop('emergency_signal')
+
+def _snakify_lamps(d: Dict[str, Any]) -> None:
+    lamps = d.get('lamps')
+    if isinstance(lamps, dict):
+        if 'turnSignal' in lamps:
+            lamps['turn_signal'] = lamps.pop('turnSignal')
+        if 'emergencySignal' in lamps:
+            lamps['emergency_signal'] = lamps.pop('emergencySignal')
 
 # ====== 빠른 문자열 치환: "seq": 123 또는 "seq":"123" 모두 제거 ======
 _seq_num  = re.compile(r'"seq"\s*:\s*\d+\s*(,)?')
@@ -72,24 +119,39 @@ def strip_seq_anywhere_fast(s: str) -> str:
 
 # ====== 서버 -> MORAI: /ctrl_cmd만 ROS1 키 리매핑 ======
 def fix_outgoing_to_client(payload: Union[str, bytes]):
+    # 바이너리는 건드리지 않음
     if isinstance(payload, (bytes, bytearray)):
         return payload
+
     if len(payload) > JSON_PARSE_LIMIT:
         return payload
+
     try:
         obj = json.loads(payload)
     except Exception:
         return payload
+
+    # 1) /ctrl_cmd : ROS2 snake → ROS1 camel
     if obj.get('op') == 'publish' and obj.get('topic') == '/ctrl_cmd':
         m = obj.get('msg')
         if isinstance(m, dict) and 'longl_cmd_type' in m:
             m['longlCmdType'] = m.pop('longl_cmd_type')
         obj['msg'] = m
-        if PRINT_FIX:
-            print('[s2c] /ctrl_cmd remap:',
-                  {k: m.get(k) for k in ('longlCmdType','accel','brake','steering','velocity','acceleration')}, flush=True)
         return json.dumps(obj, separators=(',', ':'))
+
+    # 2) service_response : values에 항상 {"response": {...}} 래퍼 + lamps 카멜케이스화
+    if obj.get('op') == 'service_response':
+        svc = obj.get('service') or ''
+        if SERVICE_NAME in svc:
+            values = obj.get('values') or {}
+            if isinstance(values, dict):
+                _camelize_lamps(values)  # 내부 키 카멜화
+                # 래퍼 보장
+                obj['values'] = {'response': values} if 'response' not in values else values
+            return json.dumps(obj, separators=(',', ':'))
+
     return payload
+
 
 def parse_type_map(s: str) -> Dict[str, str]:
     m = {}
@@ -188,6 +250,9 @@ def normalize_rosbridge_obj(obj: Dict[str, Any]) -> Dict[str, Any]:
             m = obj['msg']
             m = deep_fix_headers(m)            # header 표준화(= seq 제거)
             m = nuke_all_seq_fields(m)         # 안전장치: 어디서든 'seq' 키 제거
+
+            m = map_known_field_aliases(m, topic, obj.get('type'))
+
             m = strip_unknown_fields_top(m, t) # 최상위 불명 필드 제거
             obj['msg'] = m
             if PRINT_FIX and topic in WATCH_TOPICS:
@@ -196,6 +261,24 @@ def normalize_rosbridge_obj(obj: Dict[str, Any]) -> Dict[str, Any]:
                     except: return set()
                 print(f"[fix] {topic} ({t}) header keys -> {header_keys(m)}", flush=True)
     return obj
+
+# 파일 상단 유틸 근처에 추가
+def map_known_field_aliases(msg: Any, topic: Optional[str], type_str: Optional[str]) -> Any:
+    """특정 메시지에 대해 camelCase -> snake_case 필드 이름을 정규화."""
+    if not isinstance(msg, dict):
+        return msg
+    t = (type_str or "").lower()
+    tp = (topic or "").lower()
+
+    # GPSMessage: eastOffset/northOffset -> east_offset/north_offset
+    if ('gpsmessage' in t) or (tp == '/gps'):
+        if 'eastOffset' in msg and 'east_offset' not in msg:
+            msg['east_offset'] = msg.pop('eastOffset')
+        if 'northOffset' in msg and 'north_offset' not in msg:
+            msg['north_offset'] = msg.pop('northOffset')
+
+    # 필요 시 다른 메시지도 여기에 추가 매핑
+    return msg
 
 def fix_message_json(payload: str) -> str:
     try:
@@ -241,6 +324,36 @@ def fix_binary_frame(blob: bytes) -> Union[bytes, str]:
                     print(f"[bson BEFORE] {obj.get('topic')} header keys: {hk}", flush=True)
                 before = json.dumps(obj, default=str) if PRINT_FIX else None
                 obj = normalize_rosbridge_obj(obj)
+                # === MORAI -> rosbridge : call_service 요청 보정 ===
+                if obj.get('op') == 'call_service' and SERVICE_NAME in (obj.get('service') or ''):
+                    args = obj.get('args') or {}
+                    # 오래된 클라: {"args":{"request":{...}}} → 평탄화
+                    if isinstance(args, dict) and 'request' in args and isinstance(args['request'], dict):
+                        args = args['request']
+                        obj['args'] = args
+                    # lamps 카멜 → 스네이크 (ROS2 규격)
+                    if isinstance(args, dict):
+                        _snakify_lamps(args)
+
+                # === MORAI -> rosbridge : service_response 보정 ===
+                if obj.get('op') == 'service_response' and SERVICE_NAME in (obj.get('service') or ''):
+                    values = obj.get('values') or {}
+                    # 어떤 클라/버전은 values={"response":{...}} 로 줌 → rosbridge 쪽은 평탄화된 dict가 편함
+                    if isinstance(values, dict) and 'response' in values and isinstance(values['response'], dict):
+                        values = values['response']
+                        obj['values'] = values
+                    # lamps 카멜 → 스네이크 (ROS2 규격)
+                    if isinstance(values, dict):
+                        _snakify_lamps(values)
+
+                # === publish 앞 advertise 자동 주입 (그대로 유지) ===
+                if obj.get('op') == 'publish':
+                    tpc = obj.get('topic')
+                    typ = obj.get('type') or DEFAULT_TYPES.get(tpc)
+                    if tpc and typ and tpc not in ANNOUNCED:
+                        adv = {'op': 'advertise', 'topic': tpc, 'type': fix_type_string(typ)}
+                        fixed_docs.append(adv)
+                        ANNOUNCED.add(tpc)
                 after  = json.dumps(obj, default=str) if PRINT_FIX else None
                 if before != after:
                     changed = True
@@ -351,17 +464,21 @@ async def pipe(ws_client, ws_server):
 # ====== 서버 ======
 async def handler(websocket, path=None):
     print(f"[proxy] client connected: {getattr(websocket, 'remote_address', None)} path={path}", flush=True)
-    async with websockets.connect(
-        f"ws://{UPSTREAM_HOST}:{UPSTREAM_PORT}",
-        ping_interval=PING_INTERVAL,
-        ping_timeout=PING_TIMEOUT,
-        close_timeout=CLOSE_TIMEOUT,
-        max_size=MAX_SIZE,
-        max_queue=MAX_QUEUE,
-        compression=None,
-        open_timeout=5,
-    ) as upstream:
+    # 동시 핸드셰이크 제한: 업스트림(rosbridge) 과부하 방지
+    
+    try:
+        async with HANDSHAKE_SEM:
+            upstream = await connect_upstream()
+    except Exception as e:
+        print(f"[proxy] upstream connect failed: {e}", flush=True)
+        try:
+            await websocket.close()
+        finally:
+            return
+    # 정상 연결되면 파이프 시작
+    async with upstream:
         await pipe(websocket, upstream)
+
 
 async def main():
     print(f"[proxy] JSON/BSON proxy on ws://{LISTEN_HOST}:{LISTEN_PORT} -> ws://{UPSTREAM_HOST}:{UPSTREAM_PORT}", flush=True)

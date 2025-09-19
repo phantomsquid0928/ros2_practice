@@ -6,6 +6,7 @@ MGeo -> PointCloud2 (ROS2 rclpy, robust)
 - MGeo JSON을 읽어 Link/Node를 PointCloud2(XYZ32)로 퍼블리시
 - 좌표 추출 실패 방어(None 스킵), 빈 리스트 방어
 - NumPy 배열(node.point: (3,), link.points: (N,3)) 안전 처리
+- (추가) UTM → MAP 좌표 사용을 위한 offset(east, north) '빼기' 기능
 """
 
 import os
@@ -34,6 +35,9 @@ sys.path.append(current_path)
 from lib.mgeo.class_defs import MGeo  # noqa: E402
 
 
+_EPS = 1e-6
+
+
 def _xyz_of(p) -> Optional[Tuple[float, float, float]]:
     """
     MGeo 포인트 객체에서 (x, y, z)를 안전하게 추출.
@@ -45,7 +49,6 @@ def _xyz_of(p) -> Optional[Tuple[float, float, float]]:
     # ---- numpy.ndarray: (3,) / (N,3) 등 ----
     if (np is not None) and isinstance(p, np.ndarray):
         try:
-            # 1D/2D 모두 flat으로 앞 3개만 취함
             if p.size >= 3:
                 x, y, z = map(float, p.flat[:3])
                 if all(math.isfinite(v) for v in (x, y, z)):
@@ -109,11 +112,23 @@ class MGeoPC2Publisher(Node):
         self.declare_parameter('node_topic', 'node')
         self.declare_parameter('publish_rate_hz', 1.0)
 
+        # ---- offset params (추가) ----
+        self.declare_parameter('use_map_offset', False)
+        self.declare_parameter('east_offset_override', 0)
+        self.declare_parameter('north_offset_override', 0)
+        # 파일 기반 auto-anchor (첫 유효 포인트를 원점으로)
+        self.declare_parameter('auto_anchor', False)
+
         mgeo_path = self.get_parameter('mgeo_path').value
         self.frame_id = self.get_parameter('frame_id').value
         link_topic = self.get_parameter('link_topic').value
         node_topic = self.get_parameter('node_topic').value
         rate_hz = float(self.get_parameter('publish_rate_hz').value)
+
+        self.use_map_offset: bool = bool(self.get_parameter('use_map_offset').value)
+        self.east_off_override: float = float(self.get_parameter('east_offset_override').value)
+        self.north_off_override: float = float(self.get_parameter('north_offset_override').value)
+        self.auto_anchor: bool = bool(self.get_parameter('auto_anchor').value)
 
         # ---------- QoS ----------
         qos = QoSProfile(
@@ -144,15 +159,34 @@ class MGeoPC2Publisher(Node):
 
         self.get_logger().info(f"# of nodes: {len(self.nodes)}  |  # of links: {len(self.links)}")
 
-        # ---------- (2/3) 포인트 수집 ----------
-        self.link_points_xyz: List[Tuple[float, float, float]] = self._collect_link_points(self.links)
-        self.node_points_xyz: List[Tuple[float, float, float]] = self._collect_node_points(self.nodes)
+        # ---------- (2/3) 포인트 수집 (원본 UTM) ----------
+        link_points_raw: List[Tuple[float, float, float]] = self._collect_link_points(self.links)
+        node_points_raw: List[Tuple[float, float, float]] = self._collect_node_points(self.nodes)
+
+        self._log_bbox("link(raw)", link_points_raw)
+        self._log_bbox("node(raw)", node_points_raw)
+
+        # ---------- (추가) offset 결정 & 적용 ----------
+        applied, source, east_off, north_off = self._decide_offset(link_points_raw, node_points_raw)
+        self._offset_info = (applied, source, east_off, north_off)
+
+        if applied:
+            link_points = [(x - east_off, y - north_off, z) for (x, y, z) in link_points_raw]
+            node_points = [(x - east_off, y - north_off, z) for (x, y, z) in node_points_raw]
+        else:
+            link_points = link_points_raw
+            node_points = node_points_raw
+
+        self.link_points_xyz = link_points
+        self.node_points_xyz = node_points
 
         self.get_logger().info(
-            f"Collected points — link: {len(self.link_points_xyz)}, node: {len(self.node_points_xyz)}"
+            f"[offset] use_map_offset={self.use_map_offset} | offset_applied={applied} source={source} "
+            f"offset(east,north)=({east_off:.3f},{north_off:.3f})"
         )
-        self._log_bbox("link", self.link_points_xyz)
-        self._log_bbox("node", self.node_points_xyz)
+
+        self._log_bbox("link(applied)", self.link_points_xyz)
+        self._log_bbox("node(applied)", self.node_points_xyz)
 
         # (디버그: 샘플 속성/길이—NumPy 진리값 오류 방지)
         if self.nodes:
@@ -197,7 +231,6 @@ class MGeoPC2Publisher(Node):
 
             # numpy 배열이면 행 단위 순회
             if (np is not None) and isinstance(pts, np.ndarray):
-                # 보통 (N,3)
                 for row in pts:
                     xyz = _xyz_of(row)
                     if xyz is not None:
@@ -215,7 +248,6 @@ class MGeoPC2Publisher(Node):
     def _collect_node_points(self, nodes: Iterable) -> List[Tuple[float, float, float]]:
         xyz_list: List[Tuple[float, float, float]] = []
         for node in nodes:
-            # ✨ NumPy 배열을 or로 평가하지 말 것!
             base = getattr(node, 'point', None)
             if base is None:
                 base = node
@@ -223,6 +255,32 @@ class MGeoPC2Publisher(Node):
             if xyz is not None:
                 xyz_list.append(xyz)
         return xyz_list
+
+    def _decide_offset(self,
+                       link_points_raw: List[Tuple[float, float, float]],
+                       node_points_raw: List[Tuple[float, float, float]]) -> Tuple[bool, str, float, float]:
+        """
+        오프셋 결정: override 우선, 없으면 auto_anchor(첫 유효 포인트) 사용, 둘 다 없으면 미적용.
+        return: (applied, source, east_off, north_off)
+        """
+        if not self.use_map_offset:
+            return (False, 'disabled', 0.0, 0.0)
+
+        # 1) override 우선
+        if abs(self.east_off_override) > _EPS or abs(self.north_off_override) > _EPS:
+            return (True, 'override', self.east_off_override, self.north_off_override)
+
+        # 2) auto_anchor: 링크/노드 중 첫 유효 포인트를 원점으로
+        if self.auto_anchor:
+            if link_points_raw:
+                x0, y0, _ = link_points_raw[0]
+                return (True, 'auto_anchor(link0)', float(x0), float(y0))
+            if node_points_raw:
+                x0, y0, _ = node_points_raw[0]
+                return (True, 'auto_anchor(node0)', float(x0), float(y0))
+
+        # 3) 둘 다 없으면 미적용
+        return (False, 'none', 0.0, 0.0)
 
     def _log_bbox(self, name: str, xyz_list: List[Tuple[float, float, float]]):
         if not xyz_list:

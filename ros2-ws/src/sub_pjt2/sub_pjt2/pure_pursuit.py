@@ -90,6 +90,11 @@ class PurePursuit(Node):
         elif hasattr(self.cmd, 'longl_cmd_type'):
             setattr(self.cmd, 'longl_cmd_type', 2)
 
+        if hasattr(self.cmd, 'gear'):
+            self.cmd.gear = 4  # Drive
+        if hasattr(self.cmd, 'ctrl_mode'):
+            self.cmd.ctrl_mode = 2  # 필요 빌드만: 1=accel/brake, 2=velocity 등
+
         # Timer 루프
         period = 1.0 / max(1e-3, publish_hz)
         self.create_timer(period, self.on_timer)
